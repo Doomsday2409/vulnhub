@@ -12,9 +12,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         db()->prepare('UPDATE users SET reset_token = ? WHERE id = ?')
             ->execute([$token, (int) $u['id']]);
 
-        // Host tomado de la cabecera, sin validar: host header injection.
-        $host = $_SERVER['HTTP_HOST'] ?? 'localhost';
-        $link = 'http://' . $host . '/reset?user=' . urlencode($u['username']) . '&token=' . $token;
+        // Esquema desde el proxy, host desde la cabecera (sigue siendo inyectable).
+        $scheme = $_SERVER['HTTP_X_FORWARDED_PROTO'] ?? 'http';
+        $host   = $_SERVER['HTTP_HOST'] ?? 'localhost';
+        $link   = $scheme . '://' . $host . '/reset?user=' . urlencode($u['username']) . '&token=' . $token;
         $msg = 'Enlace de reseteo generado (en producción se enviaría por email):';
     } else {
         $msg = 'Usuario inexistente.';
