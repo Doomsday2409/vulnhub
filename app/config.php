@@ -3,11 +3,15 @@ declare(strict_types=1);
 
 define('BASE_PATH', dirname(__DIR__));
 define('PUBLIC_PATH', BASE_PATH . '/public');
-define('DB_FILE', BASE_PATH . '/data/vulnlab.sqlite');
 define('UPLOAD_PATH', PUBLIC_PATH . '/uploads');
 define('SECRETS_PATH', BASE_PATH . '/secrets');
 
 define('SITE_NAME', 'Bitácora VULN');
 
-/** Secreto usado para firmar tokens de API (a propósito, en el repo). */
+// MariaDB / MySQL
+const DB_HOST = '127.0.0.1';
+const DB_NAME = 'vulnlab';
+const DB_USER = 'vulnlab';
+const DB_PASS = 'vulnlab';
+
 const TOKEN_SECRET = 'firma-de-juguete';
