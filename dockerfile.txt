@@ -1,0 +1,16 @@
+FROM php:8.3-cli
+
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends libsqlite3-dev iputils-ping curl \
+ && docker-php-ext-install pdo_sqlite \
+ && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+COPY . .
+
+RUN mkdir -p data public/uploads \
+ && chmod -R 777 data public/uploads
+
+EXPOSE 8080
+
+CMD ["sh", "-c", "php -S 127.0.0.1:9090 -t internal internal/server.php & php -S 0.0.0.0:8080 -t public public/index.php"]

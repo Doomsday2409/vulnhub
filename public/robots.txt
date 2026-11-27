@@ -1,0 +1,6 @@
+# Bitácora VULN - reglas de indexación
+# FLAG{robots_txt_recon}
+User-agent: *
+Disallow: /backup/
+Disallow: /admin
+Disallow: /internal/
