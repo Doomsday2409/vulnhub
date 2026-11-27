@@ -44,6 +44,7 @@ $routes = [
     '/challenges'  => 'challenges.php',
     '/hint'        => 'hint.php',
     '/scoreboard'  => 'scoreboard.php',
+    '/internal/metrics' => 'internal.php',
 ];
 
 if (!isset($routes[$path])) {
