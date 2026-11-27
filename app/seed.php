@@ -6,52 +6,52 @@ function seed_if_empty(): void
     $pdo = db();
 
     $pdo->exec('CREATE TABLE IF NOT EXISTS users (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        username TEXT UNIQUE NOT NULL,
-        email TEXT NOT NULL,
-        password TEXT NOT NULL,
-        role TEXT NOT NULL DEFAULT "user",
-        bio TEXT DEFAULT "",
-        reset_token TEXT DEFAULT NULL
-    )');
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        username VARCHAR(64) NOT NULL UNIQUE,
+        email VARCHAR(190) NOT NULL,
+        password VARCHAR(64) NOT NULL,
+        role VARCHAR(20) NOT NULL DEFAULT "user",
+        bio TEXT NULL,
+        reset_token VARCHAR(64) NULL
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
 
     $pdo->exec('CREATE TABLE IF NOT EXISTS notes (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        user_id INTEGER NOT NULL,
-        title TEXT NOT NULL,
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        user_id INT NOT NULL,
+        title VARCHAR(190) NOT NULL,
         body TEXT NOT NULL,
-        private INTEGER NOT NULL DEFAULT 0,
-        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-    )');
+        private TINYINT NOT NULL DEFAULT 0,
+        created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
 
     $pdo->exec('CREATE TABLE IF NOT EXISTS comments (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        note_id INTEGER NOT NULL,
-        user_id INTEGER NOT NULL,
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        note_id INT NOT NULL,
+        user_id INT NOT NULL,
         body TEXT NOT NULL,
-        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-    )');
+        created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
 
     $pdo->exec('CREATE TABLE IF NOT EXISTS invoices (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        user_id INTEGER NOT NULL,
-        concept TEXT NOT NULL,
-        amount REAL NOT NULL,
-        notes TEXT DEFAULT ""
-    )');
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        user_id INT NOT NULL,
+        concept VARCHAR(190) NOT NULL,
+        amount DECIMAL(10,2) NOT NULL,
+        notes TEXT NULL
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
 
     $pdo->exec('CREATE TABLE IF NOT EXISTS flags (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        name TEXT UNIQUE NOT NULL,
-        code TEXT NOT NULL,
-        title TEXT NOT NULL,
-        difficulty TEXT NOT NULL,
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        name VARCHAR(64) NOT NULL UNIQUE,
+        code VARCHAR(96) NOT NULL,
+        title VARCHAR(190) NOT NULL,
+        difficulty VARCHAR(10) NOT NULL,
         hint1 TEXT NOT NULL,
         hint2 TEXT NOT NULL,
         hint3 TEXT NOT NULL,
-        solved INTEGER NOT NULL DEFAULT 0,
-        solved_at TEXT DEFAULT NULL
-    )');
+        solved TINYINT NOT NULL DEFAULT 0,
+        solved_at DATETIME NULL
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
 
     if ((int) $pdo->query('SELECT COUNT(*) FROM users')->fetchColumn() > 0) {
         return;
@@ -140,10 +140,10 @@ function seed_if_empty(): void
             'El ping pasa el host a la shell.',
             'Puedes encadenar comandos.',
             '127.0.0.1; cat secrets/flag_cmd.txt'],
-        ['ssrf_internal', 'SSRF a servicio interno', 'medio',
+        ['ssrf_internal', 'SSRF a recurso interno', 'medio',
             'El fetch de URLs ocurre en el servidor.',
-            'Hay un servicio escuchando solo en loopback.',
-            'http://127.0.0.1:9090/metrics'],
+            'El endpoint interno rechaza lo que llega por el proxy.',
+            'Pide http://127.0.0.1:8080/internal/metrics desde /fetch.'],
         ['csrf_password_change', 'CSRF en cambio de contraseña', 'medio',
             'El formulario de cuenta no lleva token.',
             'Prepara un HTML en otro origen que envíe el POST.',
@@ -163,7 +163,7 @@ function seed_if_empty(): void
         ['host_header_injection', 'Host header injection', 'medio',
             'El enlace de reseteo se arma con la cabecera Host.',
             'Puedes enviar tu propio Host con curl.',
-            "curl -H 'Host: evil.test' -d 'username=alice' http://IP:8080/forgot"],
+            "curl -k -H 'Host: evil.test' -d 'username=alice' https://IP/forgot"],
         ['token_forge_no_sig', 'Forja de token de API', 'medio',
             'El token es JSON en base64 con firma opcional.',
             'La firma solo se valida si viene.',
